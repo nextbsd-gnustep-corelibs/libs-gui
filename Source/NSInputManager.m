@@ -505,6 +505,16 @@ static NSInputManager *currentInputManager = nil;
       BOOL isFunctionKey = ([theEvent modifierFlags] & NSFunctionKeyMask) 
         == NSFunctionKeyMask;
 
+      /* A key that types nothing (a dead key, Henkan, the Mac's かな and
+         英数 keys) comes with no characters.  There is nothing to bind or
+         insert, and inserting "" would replace the selection: skip it, as
+         Cocoa's text input does.  An input method still sees it, in
+         its own -handleKeyboardEvents:client:. */
+      if ([characters length] == 0 && [unmodifiedCharacters length] == 0)
+        {
+          continue;
+        }
+
       if ([unmodifiedCharacters length] > 0)
         {
           character = [unmodifiedCharacters characterAtIndex: 0];
